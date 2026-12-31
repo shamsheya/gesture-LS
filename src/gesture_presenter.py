@@ -461,6 +461,9 @@ def main() -> int:
         GesturePresenter(args.camera, args.dry_run).run()
     except CameraError as error:
         print(f"Camera error: {error}", file=sys.stderr)
+        if getattr(sys, "frozen", False):
+            # The console closes with the packaged app, so show the error in a dialog.
+            win32gui.MessageBox(0, str(error), WINDOW_NAME, win32con.MB_ICONERROR)
         return 1
     except KeyboardInterrupt:
         pass
