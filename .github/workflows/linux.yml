@@ -14,6 +14,9 @@ jobs:
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
+      - name: Use the Debian archive for the retired bullseye release
+        if: endsWith(matrix.image, 'bullseye')
+        run: sed -i 's|deb.debian.org|archive.debian.org|' /etc/apt/sources.list
       - name: Install packages.txt
         run: apt-get update && apt-get install -y --no-install-recommends curl $(cat packages.txt)
       - name: Install requirements.txt

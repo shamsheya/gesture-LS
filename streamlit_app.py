@@ -193,10 +193,10 @@ def main() -> None:
 
     camera, photo, video = st.tabs(["Camera", "Upload photo", "Upload video"])
     with camera:
-        mirrored = st.checkbox("Mirrored (front camera)", value=True, key="camera_mirrored")
         shot = st.camera_input("Take a photo with your hand above your head")
         if shot:
-            show_photo(shot.getvalue(), mirrored)
+            # Streamlit does not mirror camera photos, not even from a front camera.
+            show_photo(shot.getvalue(), mirrored=False)
     with photo:
         mirrored = st.checkbox("Photo is mirrored", key="photo_mirrored")
         upload = st.file_uploader("Photo", type=["jpg", "jpeg", "png"])
