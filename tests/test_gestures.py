@@ -20,6 +20,7 @@ def make_hand(fingers, label, x=0.7, y=0.3):
     return SimpleNamespace(landmark=points)
 
 
+@unittest.skipUnless(sys.platform == "win32", "desktop control is Windows-only")
 class GestureTests(unittest.TestCase):
     def setUp(self):
         self.now = 100.0

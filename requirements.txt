@@ -1,7 +1,11 @@
+# Python 3.9-3.12 (MediaPipe 0.10.20 has no build for newer versions).
 # mediapipe depends on opencv-contrib-python; installing opencv-python as well
 # would put two OpenCV builds in the same folder.
-opencv-contrib-python==4.10.0.84
 mediapipe==0.10.20
+opencv-contrib-python==4.10.0.84
 numpy<2
-pyautogui==0.9.54
-pywin32
+streamlit==1.60.0
+
+# Mouse, keyboard and window control for the Windows desktop app only.
+pyautogui==0.9.54; sys_platform == "win32"
+pywin32; sys_platform == "win32"

@@ -1,13 +1,19 @@
 import argparse
+import runpy
 import sys
 import time
+from pathlib import Path
 
 import cv2
 import mediapipe as mp
 import numpy as np
-import pyautogui
-import win32con
-import win32gui
+
+# Desktop control is Windows-only. The recognition code below also runs on Linux,
+# where streamlit_app.py uses it.
+if sys.platform == "win32":
+    import pyautogui
+    import win32con
+    import win32gui
 
 # ============================================================
 # Configuration
@@ -117,11 +123,19 @@ class GesturePresenter:
         self.next_start_time = 0.0
         self.next_exit_time = 0.0
 
+        self.load_models()
+
+        self.window_x = self.screen_width - WINDOW_WIDTH - WINDOW_MARGIN_X
+        self.window_y = self.screen_height - WINDOW_HEIGHT - WINDOW_MARGIN_Y
+        self.first_show = True
+
+    def load_models(self, static_image_mode: bool = False) -> None:
         self.mp_hands = mp.solutions.hands
         self.mp_draw = mp.solutions.drawing_utils
         self.mp_face = mp.solutions.face_detection
 
         self.hands = self.mp_hands.Hands(
+            static_image_mode=static_image_mode,
             max_num_hands=MAX_NUM_HANDS,
             model_complexity=MODEL_COMPLEXITY,
             min_detection_confidence=MIN_DETECTION_CONFIDENCE,
@@ -130,10 +144,6 @@ class GesturePresenter:
         self.face_detector = self.mp_face.FaceDetection(
             min_detection_confidence=FACE_DETECTION_CONFIDENCE
         )
-
-        self.window_x = self.screen_width - WINDOW_WIDTH - WINDOW_MARGIN_X
-        self.window_y = self.screen_height - WINDOW_HEIGHT - WINDOW_MARGIN_Y
-        self.first_show = True
 
     @staticmethod
     def open_camera(camera_index: int):
@@ -276,9 +286,11 @@ class GesturePresenter:
             return ("f5",)
         return ("ctrl", "alt", "p")
 
-    def process_gesture(self, fingers: list[int], hand_label: str, hand_landmarks) -> None:
+    def process_gesture(
+        self, fingers: list[int], hand_label: str, hand_landmarks, now: float | None = None
+    ) -> None:
         """Map a recognized gesture to an operating-system command."""
-        now = time.time()
+        now = time.time() if now is None else now
         gesture = (tuple(fingers), hand_label) if tuple(fingers) in GESTURE_NAMES else None
         was_stable = self.stabilizer.stable == gesture
         if not self.stabilizer.update(gesture, now):
@@ -471,4 +483,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if "streamlit" in sys.modules:
+        # Started with "streamlit run": show the browser version instead.
+        runpy.run_path(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"))
+    elif sys.platform != "win32":
+        sys.exit("The desktop app needs Windows. Use: streamlit run streamlit_app.py")
+    else:
+        sys.exit(main())

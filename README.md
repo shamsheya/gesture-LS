@@ -80,8 +80,10 @@ gesture-LS/
 |-- tests/
 |   `-- test_gestures.py
 |-- .gitignore
+|-- packages.txt
 |-- requirements.txt
 |-- run.bat
+|-- streamlit_app.py
 `-- README.md
 ```
 
@@ -132,6 +134,16 @@ To close the application, click the preview and press `Esc`, or press `Ctrl+C` i
 If the preview says "Camera blocked", open the lens cover or turn off the laptop's camera privacy mode.
 
 Run the tests with `python tests/test_gestures.py`.
+
+## Browser Version (Streamlit)
+
+`streamlit_app.py` runs the same recognition on a photo from the visitor's browser camera, or on an uploaded photo or video. A cloud server cannot see a local webcam directly or control another computer, so the browser version only reports which action each gesture would trigger. Use the Windows app to control presentations.
+
+```bash
+streamlit run streamlit_app.py
+```
+
+On Streamlit Community Cloud, set the main file to `streamlit_app.py` and Python to 3.12. `packages.txt` lists the Linux libraries OpenCV needs.
 
 ## How It Works
 

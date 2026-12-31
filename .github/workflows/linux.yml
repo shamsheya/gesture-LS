@@ -1,0 +1,29 @@
+# Installs and tests the browser version the way Streamlit Community Cloud does.
+name: Streamlit on Linux
+on: [push]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["python:3.12-slim-bullseye", "python:3.12-slim-trixie"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages.txt
+        run: apt-get update && apt-get install -y --no-install-recommends curl $(cat packages.txt)
+      - name: Install requirements.txt
+        run: pip install --root-user-action=ignore -r requirements.txt && pip check
+      - name: Run tests
+        run: |
+          curl -sfL -o /tmp/hand.jpg https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/pointing_up.jpg
+          GESTURE_TEST_IMAGE=/tmp/hand.jpg python -m unittest discover -s tests -v
+      - name: Start the server
+        run: |
+          streamlit run src/gesture_presenter.py --server.headless true --server.port 8501 &
+          sleep 10
+          curl -sf http://localhost:8501/_stcore/health
