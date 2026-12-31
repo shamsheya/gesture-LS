@@ -13,6 +13,9 @@ A real-time hand-gesture presentation control system built with Python, OpenCV, 
 - Accept gesture commands only when the hand is detected above the head.
 - Smooth cursor movement using an exponential moving average (EMA).
 - Display the camera preview as a compact always-on-top Windows window.
+- Show the detected gesture and the last action on the preview.
+- Ignore jitter: a gesture must be held for 0.15 seconds, and click, start and exit fire once per gesture.
+- Send keys to the presentation even if the preview window was clicked last.
 
 ## System Architecture
 
@@ -54,14 +57,14 @@ Mouse / Keyboard Presentation Control
 | Two fingers | Move cursor |
 | Three fingers - right hand | Next slide |
 | Three fingers - left hand | Previous slide |
-| Four-finger start gesture | Start presentation mode |
-| Exit gesture | Exit presentation mode |
+| Four fingers, thumb folded | Start presentation mode (`F5` in PowerPoint, `Ctrl+Alt+P` elsewhere) |
+| Index and little finger | Exit presentation mode (`Esc`) |
 
-Gesture commands are executed only when the detected index fingertip is above the top boundary of the detected face.
+Keep the thumb folded for every gesture. Gesture commands are executed only when the detected index fingertip is above the top boundary of the detected face.
 
 ## Technologies
 
-- Python 3.11
+- Python 3.11 (MediaPipe 0.10.20 does not support Python 3.13 or newer)
 - OpenCV
 - MediaPipe
 - NumPy
@@ -71,11 +74,14 @@ Gesture commands are executed only when the detected index fingertip is above th
 ## Project Structure
 
 ```text
-gesture-presenter/
+gesture-LS/
 |-- src/
 |   `-- gesture_presenter.py
+|-- tests/
+|   `-- test_gestures.py
 |-- .gitignore
 |-- requirements.txt
+|-- run.bat
 `-- README.md
 ```
 
@@ -84,14 +90,14 @@ gesture-presenter/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/nunanina/gesture-presenter.git
-cd gesture-presenter
+git clone https://github.com/shamsheya/gesture-LS.git
+cd gesture-LS
 ```
 
 ### 2. Create a virtual environment
 
 ```bash
-python -m venv .venv
+py -3.11 -m venv .venv
 ```
 
 ### 3. Activate the virtual environment on Windows
@@ -110,11 +116,22 @@ pip install -r requirements.txt
 
 Run the application with:
 
-```bash
-python src/gesture_presenter.py
+```powershell
+.\run.bat
 ```
 
-Keep the camera window active and press `Esc` on the keyboard to close the application.
+or, with the virtual environment active, `python src/gesture_presenter.py`.
+
+| Option | Effect |
+|---|---|
+| `--dry-run` | Recognize gestures without moving the mouse or pressing keys |
+| `--camera 1` | Use another camera |
+
+To close the application, click the preview and press `Esc`, or press `Ctrl+C` in the terminal. After starting, click your presentation so it is the active window.
+
+If the preview says "Camera blocked", open the lens cover or turn off the laptop's camera privacy mode.
+
+Run the tests with `python tests/test_gestures.py`.
 
 ## How It Works
 
@@ -128,4 +145,4 @@ The current implementation is designed for Windows because it uses PyWin32 for w
 
 ## Author
 
-Tidarut Doo-saard
+Tidarut Doo-saard ([original project](https://github.com/nunanina/gesture-presenter))
